@@ -1,0 +1,5 @@
+/home/joker/Desktop/qt-bare/build/CMakeFiles/hello-bare-qt.dir
+/home/joker/Desktop/qt-bare/build/CMakeFiles/edit_cache.dir
+/home/joker/Desktop/qt-bare/build/CMakeFiles/rebuild_cache.dir
+/home/joker/Desktop/qt-bare/build/CMakeFiles/hello-bare-qt_autogen_timestamp_deps.dir
+/home/joker/Desktop/qt-bare/build/CMakeFiles/hello-bare-qt_autogen.dir

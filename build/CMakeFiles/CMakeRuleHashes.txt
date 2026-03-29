@@ -1,0 +1,3 @@
+# Hashes of file build rules.
+56728d4d8ca29be66d85c60e08a4335c CMakeFiles/hello-bare-qt_autogen
+ca1d5cf655018c5bbb395d999eb371f6 hello-bare-qt_autogen/timestamp
