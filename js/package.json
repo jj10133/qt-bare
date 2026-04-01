@@ -1,0 +1,13 @@
+{
+  "name": "hello-bare-qt",
+  "version": "1.0.0",
+  "description": "Bare JS for qt-bare-template",
+  "main": "app.js",
+  "scripts": {
+    "bundle": "bare-pack --target linux-x64 app.js -o app.bundle"
+  },
+  "dependencies": {
+    "bare-events": "^2.8.2",
+    "bare-pack": "^2.0.1"
+  }
+}

@@ -4,59 +4,62 @@ project(hello-bare-qt LANGUAGES CXX C)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Quick Qml)
 
-# ── bare-kit paths ────────────────────────────────────────────────────────────
-if(NOT DEFINED BARE_KIT_DIR)
-    set(BARE_KIT_DIR "/home/joker/Desktop/bare-kit")
+# ── bare-sdk location ─────────────────────────────────────────────────────────
+if(NOT DEFINED BARE_SDK_DIR)
+    if(DEFINED ENV{BARE_SDK_DIR})
+        set(BARE_SDK_DIR "$ENV{BARE_SDK_DIR}")
+    else()
+        set(BARE_SDK_DIR "${CMAKE_SOURCE_DIR}/bare-sdk")
+    endif()
 endif()
 
-set(BARE_DEPS "${BARE_KIT_DIR}/build/_deps")
-set(BARE_KIT_LIB "${BARE_KIT_DIR}/build/linux/libbare-kit.so")
-set(BARE_UV_DIR  "${BARE_DEPS}/github+libuv+libuv-build")
+message(STATUS "bare-sdk: ${BARE_SDK_DIR}")
 
+if(NOT EXISTS "${BARE_SDK_DIR}/include/worklet.h")
+    message(FATAL_ERROR
+        "\nbare-sdk not found at: ${BARE_SDK_DIR}\n"
+        "Run ./setup.sh first, or set BARE_SDK_DIR.\n"
+    )
+endif()
+
+# ── Executable ────────────────────────────────────────────────────────────────
 add_executable(hello-bare-qt
-    main.cpp
-    mainwindow.h
-    mainwindow.cpp
-    bareworker.h
-    bareworker.cpp
+    src/main.cpp
+    src/BareWorklet.h
+    src/BareWorklet.cpp
+    src/BareIPC.h
+    src/BareIPC.cpp
+    src/BareWorker.h
+    src/BareWorker.cpp
+    src/qml.qrc
 )
 
 target_include_directories(hello-bare-qt PRIVATE
-    # bare-kit shared headers (worklet.h, ipc.h)
-    ${BARE_KIT_DIR}/shared
-    # bare-kit linux-specific ipc header
-    ${BARE_KIT_DIR}/shared/linux
-    # bare core headers
-    ${BARE_DEPS}/github+holepunchto+bare-src/include
-    # libjs header
-    ${BARE_DEPS}/github+holepunchto+libjs-src/include
-    # libuv header
-    ${BARE_DEPS}/github+libuv+libuv-src/include
-    # libutf header
-    ${BARE_DEPS}/github+holepunchto+libutf-src/include
+    ${BARE_SDK_DIR}/include
+    ${BARE_SDK_DIR}/include/linux
+    ${BARE_SDK_DIR}/include/posix
+    src/
 )
 
 target_link_libraries(hello-bare-qt PRIVATE
-    Qt6::Core
-    Qt6::Widgets
-    ${BARE_KIT_LIB}
-    -L${BARE_UV_DIR} -luv
+    Qt6::Core Qt6::Widgets Qt6::Quick Qt6::Qml
+    ${BARE_SDK_DIR}/lib/libbare-kit.so
+    -L${BARE_SDK_DIR}/lib -luv
     pthread dl m stdc++
 )
 
-# Embed rpath so the binary finds the .so files at runtime
 set_target_properties(hello-bare-qt PROPERTIES
-    BUILD_RPATH  "${BARE_KIT_DIR}/build/linux:${BARE_UV_DIR}"
-    INSTALL_RPATH "${BARE_KIT_DIR}/build/linux:${BARE_UV_DIR}"
+    BUILD_RPATH   "${BARE_SDK_DIR}/lib"
+    INSTALL_RPATH "${BARE_SDK_DIR}/lib"
 )
 
-# Copy app.js next to the executable after build
 add_custom_command(TARGET hello-bare-qt POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_SOURCE_DIR}/app.js
-        $<TARGET_FILE_DIR:hello-bare-qt>/app.js
-    COMMENT "Copying app.js to build dir"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/js
+        $<TARGET_FILE_DIR:hello-bare-qt>/js
+    COMMENT "Copying js/ to build dir"
 )

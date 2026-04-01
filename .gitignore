@@ -1,0 +1,16 @@
+# bare-kit build artifacts
+.bare-kit-src/
+bare-sdk/lib/
+bare-sdk/include/
+
+# CMake build
+build/
+
+# JS
+js/node_modules/
+js/app.bundle
+js/*.bundle
+
+# Qt
+*.user
+*.autosave
